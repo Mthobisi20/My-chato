@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Chat 💬</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0b141a;color:white;display:flex;flex-direction:column;height:100vh}
+header{background:#202c33;padding:15px;text-align:center;font-weight:900;font-size:18px}
+header span{color:#25d366}
+#login{padding:20px;text-align:center;margin-top:50px}
+#login input{padding:12px;width:80%;border-radius:10px;border:none;margin:8px 0;font-size:16px}
+#login button{background:#25d366;color:white;padding:12px 30px;border:none;border-radius:20px;font-size:16px;font-weight:900;cursor:pointer}
+#chat{display:none;flex-direction:column;flex:1}
+#messages{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:75%;padding:10px 12px;border-radius:12px;font-size:15px}
+.mine{background:#005c4b;align-self:flex-end}
+.theirs{background:#202c33;align-self:flex-start}
+.msg b{font-size:12px;color:#25d366;display:block}
+.mine b{color:#a3e635}
+.input-area{display:flex;padding:10px;background:#202c33;gap:8px}
+.input-area input{flex:1;padding:12px;border-radius:20px;border:none;outline:none;font-size:15px}
+.input-area button{background:#25d366;color:white;border:none;width:50px;height:50px;border-radius:50%;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>💬 OUR <span>GROUP CHAT</span></header>
+
+<div id="login">
+<h2>Welcome Bro 👋</h2>
+<p style="color:#aaa;margin:10px">Enter your name to join the group</p>
+<input id="username" placeholder="Your Name e.g. Mthobisi"><br>
+<input id="room" placeholder="Room Code" value="badplaas123"><br>
+<button onclick="joinChat()">Join Chat </button>
+</div>
+
+<div id="chat">
+<div id="messages"></div>
+<div class="input-area">
+<input id="msgInput" placeholder="Type a message...">
+<button onclick="sendMsg()">➤</button>
+</div>
+</div>
+
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyC1lpQKvFWSwaIfQn_KVPl4YbwuWUORQas",
+authDomain: "mthobisi-mandlenkosi.firebaseapp.com",
+databaseURL: "https://mthobisi-mandlenkosi-default-rtdb.firebaseio.com",
+projectId: "mthobisi-mandlenkosi",
+storageBucket: "mthobisi-mandlenkosi.firebasestorage.app",
+messagingSenderId: "874301781707",
+appId: "1:874301781707:web:1cc3fe82d9ded557284d4e"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let myName = "";
+let roomCode = "";
+
+function joinChat(){
+myName = document.getElementById('username').value;
+roomCode = document.getElementById('room').value || "badplaas123";
+if(!myName){ alert("Enter your name bro!"); return; }
+document.getElementById('login').style.display='none';
+document.getElementById('chat').style.display='flex';
+db.ref('rooms/' + roomCode).on('child_added', (snap)=>{
+const data = snap.val();
+const div = document.createElement('div');
+div.className = 'msg ' + (data.name === myName ? 'mine' : 'theirs');
+div.innerHTML = '<b>' + data.name + '</b>' + data.text;
+document.getElementById('messages').appendChild(div);
+document.getElementById('messages').scrollTop = 999999;
+});
+}
+
+function sendMsg(){
+const input = document.getElementById('msgInput');
+if(!input.value) return;
+db.ref('rooms/' + roomCode).push({ name: myName, text: input.value });
+input.value = "";
+}
+document.getElementById('msgInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendMsg(); });
+</script>
+</body>
+</html>
